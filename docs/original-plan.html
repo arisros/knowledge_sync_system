@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Knowledge System — Development Plan</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;700;800&display=swap');
+
+  :root {
+    --bg: #0a0a0f;
+    --surface: #111118;
+    --border: #1e1e2e;
+    --accent: #00ff88;
+    --accent2: #7c6aff;
+    --accent3: #ff6b35;
+    --text: #e8e8f0;
+    --muted: #6b6b8a;
+    --phase1: #00ff88;
+    --phase2: #7c6aff;
+    --phase3: #ff6b35;
+    --phase4: #00c8ff;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Grid background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,255,136,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,255,136,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 60px 32px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Header */
+  .header {
+    margin-bottom: 72px;
+    animation: fadeUp 0.6s ease both;
+  }
+
+  .tag {
+    display: inline-block;
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    border: 1px solid var(--accent);
+    padding: 4px 12px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 20px;
+  }
+
+  h1 {
+    font-size: clamp(36px, 5vw, 62px);
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -1px;
+    margin-bottom: 16px;
+  }
+
+  h1 span { color: var(--accent); }
+
+  .subtitle {
+    color: var(--muted);
+    font-size: 16px;
+    max-width: 600px;
+    line-height: 1.6;
+    font-weight: 400;
+  }
+
+  /* Stats row */
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    margin-bottom: 64px;
+    animation: fadeUp 0.6s 0.1s ease both;
+  }
+
+  .stat {
+    background: var(--surface);
+    padding: 24px 28px;
+    transition: background 0.2s;
+  }
+
+  .stat:hover { background: #16161f; }
+
+  .stat-num {
+    font-family: 'Space Mono', monospace;
+    font-size: 28px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+
+  .stat-label {
+    font-size: 12px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  /* Architecture diagram */
+  .arch-section {
+    margin-bottom: 64px;
+    animation: fadeUp 0.6s 0.2s ease both;
+  }
+
+  .section-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 3px;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .arch-diagram {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 40px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .arch-diagram::before {
+    content: '// SYSTEM ARCHITECTURE';
+    position: absolute;
+    top: 16px;
+    right: 20px;
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    color: var(--border);
+    letter-spacing: 2px;
+  }
+
+  .arch-flow {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+  }
+
+  .arch-node {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    padding: 12px 18px;
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    text-align: center;
+    position: relative;
+    transition: all 0.25s;
+    cursor: default;
+    min-width: 110px;
+  }
+
+  .arch-node:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    transform: translateY(-2px);
+  }
+
+  .arch-node.highlight { border-color: var(--accent2); color: var(--accent2); }
+  .arch-node.highlight2 { border-color: var(--accent3); color: var(--accent3); }
+
+  .arch-arrow {
+    color: var(--muted);
+    font-family: 'Space Mono', monospace;
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+
+  /* Phases */
+  .phases {
+    display: grid;
+    gap: 16px;
+    margin-bottom: 64px;
+  }
+
+  .phase {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--phase1);
+    display: grid;
+    grid-template-columns: 200px 1fr;
+    overflow: hidden;
+    cursor: pointer;
+    transition: all 0.25s;
+    animation: fadeUp 0.5s ease both;
+  }
+
+  .phase:nth-child(1) { border-left-color: var(--phase1); animation-delay: 0.15s; }
+  .phase:nth-child(2) { border-left-color: var(--phase2); animation-delay: 0.25s; }
+  .phase:nth-child(3) { border-left-color: var(--phase3); animation-delay: 0.35s; }
+  .phase:nth-child(4) { border-left-color: var(--phase4); animation-delay: 0.45s; }
+
+  .phase:hover { background: #14141c; transform: translateX(4px); }
+
+  .phase-meta {
+    padding: 28px 24px;
+    border-right: 1px solid var(--border);
+  }
+
+  .phase-num {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin-bottom: 6px;
+  }
+
+  .phase-title {
+    font-size: 15px;
+    font-weight: 700;
+    margin-bottom: 8px;
+    line-height: 1.3;
+  }
+
+  .phase-duration {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    padding: 3px 8px;
+    display: inline-block;
+  }
+
+  .phase:nth-child(1) .phase-duration { color: var(--phase1); border: 1px solid var(--phase1); }
+  .phase:nth-child(2) .phase-duration { color: var(--phase2); border: 1px solid var(--phase2); }
+  .phase:nth-child(3) .phase-duration { color: var(--phase3); border: 1px solid var(--phase3); }
+  .phase:nth-child(4) .phase-duration { color: var(--phase4); border: 1px solid var(--phase4); }
+
+  .phase-content {
+    padding: 28px 32px;
+  }
+
+  .phase-desc {
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.7;
+    margin-bottom: 16px;
+  }
+
+  .tasks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .task {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    padding: 4px 10px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  /* Decision table */
+  .decision-section {
+    margin-bottom: 64px;
+    animation: fadeUp 0.6s 0.4s ease both;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+
+  thead tr {
+    background: var(--border);
+  }
+
+  th {
+    padding: 12px 16px;
+    text-align: left;
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--muted);
+    font-weight: 400;
+  }
+
+  td {
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--border);
+    color: var(--text);
+    vertical-align: top;
+  }
+
+  tr:hover td { background: #13131a; }
+
+  .badge {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    padding: 3px 8px;
+    border-radius: 0;
+  }
+
+  .badge.yes { color: var(--accent); border: 1px solid var(--accent); }
+  .badge.maybe { color: var(--accent3); border: 1px solid var(--accent3); }
+  .badge.no { color: var(--muted); border: 1px solid var(--border); }
+
+  /* Risk section */
+  .risks {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 64px;
+    animation: fadeUp 0.6s 0.5s ease both;
+  }
+
+  .risk-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 24px;
+  }
+
+  .risk-level {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin-bottom: 8px;
+  }
+
+  .risk-level.high { color: #ff4444; }
+  .risk-level.med { color: var(--accent3); }
+  .risk-level.low { color: var(--accent); }
+
+  .risk-title {
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+
+  .risk-desc {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+
+  /* Start point */
+  .start-section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    padding: 32px 40px;
+    animation: fadeUp 0.6s 0.6s ease both;
+    margin-bottom: 48px;
+  }
+
+  .start-section h3 {
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 12px;
+    color: var(--accent);
+  }
+
+  .start-steps {
+    list-style: none;
+    counter-reset: steps;
+  }
+
+  .start-steps li {
+    counter-increment: steps;
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--muted);
+  }
+
+  .start-steps li:last-child { border-bottom: none; }
+
+  .start-steps li::before {
+    content: counter(steps, decimal-leading-zero);
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  /* Footer */
+  .footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-top: 1px solid var(--border);
+    padding-top: 24px;
+  }
+
+  .footer-left {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  .footer-right {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  /* Animations */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @media (max-width: 700px) {
+    .phase { grid-template-columns: 1fr; }
+    .phase-meta { border-right: none; border-bottom: 1px solid var(--border); }
+    .stats { grid-template-columns: repeat(2, 1fr); }
+    .risks { grid-template-columns: 1fr; }
+    .arch-flow { flex-direction: column; align-items: flex-start; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- Header -->
+  <div class="header">
+    <div class="tag">Development Plan v0.1</div>
+    <h1>AI <span>Knowledge</span><br>Sync System</h1>
+    <p class="subtitle">
+      A strategy to keep AI contextually aware of code changes across large monorepos and multi-repo environments — using AST parsing, commit hooks, structured KNOWLEDGE.md, and MCP serving.
+    </p>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats">
+    <div class="stat">
+      <div class="stat-num" style="color: var(--accent)">4</div>
+      <div class="stat-label">Development Phases</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num" style="color: var(--accent2)">~10wk</div>
+      <div class="stat-label">Estimated Timeline</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num" style="color: var(--accent3)">3</div>
+      <div class="stat-label">Core Layers</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num" style="color: var(--phase4)">∞</div>
+      <div class="stat-label">Repos Supported</div>
+    </div>
+  </div>
+
+  <!-- Architecture -->
+  <div class="arch-section">
+    <div class="section-label">System Architecture</div>
+    <div class="arch-diagram">
+      <div class="arch-flow">
+        <div class="arch-node">Git Commit<br><small style="color:var(--muted);font-size:10px">any repo</small></div>
+        <div class="arch-arrow">→</div>
+        <div class="arch-node highlight2">CI Hook<br><small style="color:var(--muted);font-size:10px">trigger</small></div>
+        <div class="arch-arrow">→</div>
+        <div class="arch-node">AST Parser<br><small style="color:var(--muted);font-size:10px">changed files</small></div>
+        <div class="arch-arrow">→</div>
+        <div class="arch-node highlight">LLM Summary<br><small style="color:var(--muted);font-size:10px">diff + context</small></div>
+        <div class="arch-arrow">→</div>
+        <div class="arch-node">KNOWLEDGE.md<br><small style="color:var(--muted);font-size:10px">per repo</small></div>
+        <div class="arch-arrow">→</div>
+        <div class="arch-node highlight2">MCP Server<br><small style="color:var(--muted);font-size:10px">query layer</small></div>
+        <div class="arch-arrow">→</div>
+        <div class="arch-node" style="border-color:var(--accent);color:var(--accent)">Claude / AI<br><small style="color:var(--muted);font-size:10px">always aware</small></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Phases -->
+  <div class="section-label">Phased Roadmap</div>
+  <div class="phases">
+
+    <div class="phase">
+      <div class="phase-meta">
+        <div class="phase-num">Phase 01</div>
+        <div class="phase-title">Foundation — Single Repo Proof of Concept</div>
+        <div class="phase-duration">Wk 1–2</div>
+      </div>
+      <div class="phase-content">
+        <div class="phase-desc">
+          Start with one repo. Build the AST parser pipeline that extracts module maps, public APIs, and exports. Generate a static KNOWLEDGE.md on demand. Validate that Claude can answer questions about the codebase using this file alone.
+        </div>
+        <div class="tasks">
+          <div class="task">AST parser (JS/TS/Python)</div>
+          <div class="task">KNOWLEDGE.md schema design</div>
+          <div class="task">manual generation script</div>
+          <div class="task">Claude context test</div>
+          <div class="task">TRD/PRD link format</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="phase">
+      <div class="phase-meta">
+        <div class="phase-num">Phase 02</div>
+        <div class="phase-title">Automation — Commit-triggered Updates</div>
+        <div class="phase-duration">Wk 3–5</div>
+      </div>
+      <div class="phase-content">
+        <div class="phase-desc">
+          Hook into CI/CD (GitHub Actions, GitLab CI, etc.). On each push, detect changed files, re-parse only those modules, diff against previous KNOWLEDGE.md, and do an incremental LLM-assisted update. Avoid full re-reads — only process what changed.
+        </div>
+        <div class="tasks">
+          <div class="task">git diff detector</div>
+          <div class="task">incremental AST re-parse</div>
+          <div class="task">CI/CD hook integration</div>
+          <div class="task">LLM diff summarizer</div>
+          <div class="task">KNOWLEDGE.md versioning</div>
+          <div class="task">changelog generation</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="phase">
+      <div class="phase-meta">
+        <div class="phase-num">Phase 03</div>
+        <div class="phase-title">Scale — Multi-Repo + Cross-Repo Index</div>
+        <div class="phase-duration">Wk 6–8</div>
+      </div>
+      <div class="phase-content">
+        <div class="phase-desc">
+          Extend to N repos using a manifest file. Build a GLOBAL_KNOWLEDGE.md that aggregates cross-repo API contracts, shared interfaces, and inter-service dependencies. Enable impact analysis — "if I change X in repo-a, what breaks in repo-b?"
+        </div>
+        <div class="tasks">
+          <div class="task">repos.yaml manifest</div>
+          <div class="task">global aggregator</div>
+          <div class="task">interface contract tracker</div>
+          <div class="task">cross-repo dep graph</div>
+          <div class="task">breaking change detection</div>
+          <div class="task">metadata tagging (repo/module/date)</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="phase">
+      <div class="phase-meta">
+        <div class="phase-num">Phase 04</div>
+        <div class="phase-title">Intelligence — MCP Server + Live Query</div>
+        <div class="phase-duration">Wk 9–10</div>
+      </div>
+      <div class="phase-content">
+        <div class="phase-desc">
+          Build the MCP server layer that lets Claude query knowledge on-demand rather than relying on static context injection. Support queries by repo, module, date range, or change type. Optionally connect to Notion/Confluence for TRD/PRD enrichment.
+        </div>
+        <div class="tasks">
+          <div class="task">MCP server scaffold</div>
+          <div class="task">query API design</div>
+          <div class="task">repo federation</div>
+          <div class="task">date/module filters</div>
+          <div class="task">Notion/Confluence connector</div>
+          <div class="task">semantic search (optional)</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Decision table -->
+  <div class="decision-section">
+    <div class="section-label">Technology Decisions</div>
+    <table>
+      <thead>
+        <tr>
+          <th>Component</th>
+          <th>Recommended</th>
+          <th>Multi-Repo</th>
+          <th>Incremental</th>
+          <th>Notes</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>AST Parser</strong></td>
+          <td>tree-sitter (multi-lang)</td>
+          <td><span class="badge yes">YES</span></td>
+          <td><span class="badge yes">YES</span></td>
+          <td style="color:var(--muted)">Supports JS, TS, Python, Go, etc.</td>
+        </tr>
+        <tr>
+          <td><strong>Knowledge Format</strong></td>
+          <td>Structured Markdown (KNOWLEDGE.md)</td>
+          <td><span class="badge yes">YES</span></td>
+          <td><span class="badge yes">YES</span></td>
+          <td style="color:var(--muted)">Human-readable + AI-injectable</td>
+        </tr>
+        <tr>
+          <td><strong>CI Hook</strong></td>
+          <td>GitHub Actions / GitLab CI</td>
+          <td><span class="badge yes">YES</span></td>
+          <td><span class="badge yes">YES</span></td>
+          <td style="color:var(--muted)">Per-repo, triggers on push</td>
+        </tr>
+        <tr>
+          <td><strong>LLM Summarizer</strong></td>
+          <td>Claude Haiku (fast + cheap)</td>
+          <td><span class="badge yes">YES</span></td>
+          <td><span class="badge yes">YES</span></td>
+          <td style="color:var(--muted)">Only process changed files</td>
+        </tr>
+        <tr>
+          <td><strong>Serving Layer</strong></td>
+          <td>MCP Server (custom)</td>
+          <td><span class="badge yes">YES</span></td>
+          <td><span class="badge maybe">PARTIAL</span></td>
+          <td style="color:var(--muted)">Phase 4 — query on demand</td>
+        </tr>
+        <tr>
+          <td><strong>Vector Search</strong></td>
+          <td>pgvector / Chroma (optional)</td>
+          <td><span class="badge maybe">MAYBE</span></td>
+          <td><span class="badge maybe">MAYBE</span></td>
+          <td style="color:var(--muted)">Only if scale demands it</td>
+        </tr>
+        <tr>
+          <td><strong>Doc enrichment</strong></td>
+          <td>Notion / Confluence API</td>
+          <td><span class="badge yes">YES</span></td>
+          <td><span class="badge no">MANUAL</span></td>
+          <td style="color:var(--muted)">Link TRD/PRD to modules</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Risks -->
+  <div class="section-label">Risks & Mitigations</div>
+  <div class="risks">
+    <div class="risk-card">
+      <div class="risk-level high">● HIGH RISK</div>
+      <div class="risk-title">Context window overflow</div>
+      <div class="risk-desc">Large repos with many modules will generate massive KNOWLEDGE.md files that exceed context limits. Mitigation: use MCP for on-demand fetching instead of full injection. Keep per-module summaries short.</div>
+    </div>
+    <div class="risk-card">
+      <div class="risk-level high">● HIGH RISK</div>
+      <div class="risk-title">Knowledge staleness in fast-moving repos</div>
+      <div class="risk-desc">If CI is slow or skipped, knowledge drifts from reality. Mitigation: add a "freshness" timestamp to each module entry and warn Claude when data is older than X hours.</div>
+    </div>
+    <div class="risk-card">
+      <div class="risk-level med">● MEDIUM RISK</div>
+      <div class="risk-title">Multi-language AST complexity</div>
+      <div class="risk-desc">Supporting JS, Python, Go, Java etc. multiplies parser complexity. Mitigation: start with your dominant language only. Use tree-sitter for multi-lang once validated.</div>
+    </div>
+    <div class="risk-card">
+      <div class="risk-level med">● MEDIUM RISK</div>
+      <div class="risk-title">Cross-repo dependency drift</div>
+      <div class="risk-desc">Shared interfaces change in one repo but knowledge in another repo doesn't update. Mitigation: build a central manifest and trigger downstream knowledge updates on interface changes.</div>
+    </div>
+    <div class="risk-card">
+      <div class="risk-level low">● LOW RISK</div>
+      <div class="risk-title">LLM summarization cost</div>
+      <div class="risk-desc">Using LLM on every commit could get expensive. Mitigation: use Haiku for summaries, only process changed files/modules, and debounce rapid commits into batches.</div>
+    </div>
+    <div class="risk-card">
+      <div class="risk-level low">● LOW RISK</div>
+      <div class="risk-title">Developer adoption</div>
+      <div class="risk-desc">Devs may ignore or overwrite KNOWLEDGE.md. Mitigation: make it fully auto-generated, read-only, and visually useful (e.g. rendered in GitHub as the module's live doc).</div>
+    </div>
+  </div>
+
+  <!-- Where to start -->
+  <div class="start-section">
+    <h3>▸ Where To Start Right Now</h3>
+    <ol class="start-steps">
+      <li>Pick ONE repo, ONE language. Design the KNOWLEDGE.md schema — decide what sections it needs (module map, API surface, recent changes, TRD links).</li>
+      <li>Write the AST parser script locally. Run it against the repo and inspect output quality before automating anything.</li>
+      <li>Test the output with Claude directly — paste the KNOWLEDGE.md and ask questions about the codebase. Validate usefulness before building infrastructure.</li>
+      <li>Only after validation: wire up the CI hook to auto-regenerate on commit. Incremental updates come after full generation works reliably.</li>
+      <li>Plan multi-repo expansion only after single-repo is stable. Define your repos.yaml manifest format and cross-repo interface contracts.</li>
+    </ol>
+  </div>
+
+  <!-- Footer -->
+  <div class="footer">
+    <div class="footer-left">AI Knowledge Sync System — Plan v0.1</div>
+    <div class="footer-right">4 phases · ~10 weeks · start small, validate fast</div>
+  </div>
+
+</div>
+</body>
+</html>
